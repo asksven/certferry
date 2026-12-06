@@ -2,18 +2,18 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "schedule": "at any time",
+    "groupName": null,
+    "labels": ["security"],
+    "commitMessagePrefix": "[SECURITY]"
+  },
   "packageRules": [
     {
-      "matchManagers": ["dockerfile"],
+      "matchManagers": ["dockerfile", "github-actions", "pip_requirements", "pep621"],
       "schedule": "every friday",
-      "groupName": "Docker images weekly",
-      "groupSlug": "docker-images-weekly"
-    },
-    {
-      "matchManagers": ["pip_requirements", "pep621"],
-      "schedule": "every friday",
-      "groupName": "Pip weekly",
-      "groupSlug": "pip-weekly"
+      "groupName": "Weekly updates",
+      "groupSlug": "weekly-updates"
     }
   ]
 }
