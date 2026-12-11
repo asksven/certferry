@@ -18,9 +18,9 @@
 # Pin the bases by digest in production, and keep python and python-dev on the same
 # release (the build fails if their Python minor versions differ).
 
-ARG PYTHON_IMAGE=cgr.dev/chainguard/python:latest@sha256:9c4bfa852765da1bfb86d4d500c3333db1c0929c4b9845a90ca7d199d857f90c
-ARG PYTHON_DEV_IMAGE=cgr.dev/chainguard/python:latest-dev@sha256:69e90282a0f83fcd7a8f3e94e93755f6d3e340280639c2bf6440522085c6ae90
-ARG KUBECTL_IMAGE=cgr.dev/chainguard/kubectl:latest@sha256:c72018fb3a29ea34b1d6190ee2e0d7276bef976c1feb628adb5b1c81256169a8
+ARG PYTHON_IMAGE=cgr.dev/chainguard/python:latest@sha256:d8ff1d44bbfbff05a16cddf89034db28b13ad4a53ff9064b131f543970adec96
+ARG PYTHON_DEV_IMAGE=cgr.dev/chainguard/python:latest-dev@sha256:0461311b06035fef2d92e12f8464bb7350f58ce0b733659b76978b4775e3ca8a
+ARG KUBECTL_IMAGE=cgr.dev/chainguard/kubectl:latest@sha256:3d0aa303d8bea117fcc0d1d4f87179dd6dad75ab67fb6be03cb2c6c7b15dd1c5
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13
 
 FROM ${UV_IMAGE} AS uv
