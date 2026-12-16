@@ -20,11 +20,12 @@
 
 ARG PYTHON_IMAGE=docker.io/asksven/python:v3.15.3@sha256:b91f343e7b7d70766c787f70eec6c569cbe41113381e04fe40477ed2afd86632
 ARG PYTHON_DEV_IMAGE=docker.io/asksven/python-dev:v3.15.3@sha256:debc96cee31cdff9b5b26fb8cc95c5bf7ebcd3ed13ec8f4f04d010ade64ef4e6
-# kubectl: official Kubernetes SIG Release image. Version is two minors ahead of
-# the 1.32 lab clusters on purpose: the 1.32/1.33 patch releases are built with
-# end-of-life Go toolchains (1.24.13 / 1.25.11) that still carry fixed-elsewhere
-# stdlib CVEs, so trivy HIGH gates fail on them. 1.34.13 ships patched Go 1.26.
-ARG KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.34.13@sha256:d37c8db864ce28de6969879a16e6b28cc25d36fb669cdba9e2c69e17c7fb597b
+# kubectl: official Kubernetes SIG Release image. Pinned to the latest stable
+# release because older kubectl tags are built with EOL Go toolchains / older
+# golang.org/x/net that trip the trivy CRITICAL+HIGH gate (v1.32.7 = 45 findings,
+# v1.34.13 = 11). v1.38.0 leaves only two x/net HIGHs, scoped and time-boxed in
+# .trivyignore (certferry only issues GETs against the in-cluster API server).
+ARG KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.38.0@sha256:7e9c684fa950b451d3e0a1a70f58ed5896873280819abdf83987bddbac65e9c5
 # Pin the exact uv version + digest: a floating minor tag (uv:0.13) never offers
 # upgrades to Renovate, so uv bumps were silently undetected.
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.16@sha256:492bbd8e3e2c99944a4c1d7b27710e89394d969552b744997797029223094c09
