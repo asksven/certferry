@@ -10,6 +10,15 @@
   },
   "packageRules": [
     {
+      "matchPackageNames": [
+        "asksven/python",
+        "docker.io/asksven/python",
+        "asksven/python-dev",
+        "docker.io/asksven/python-dev"
+      ],
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<build>\\d+))?$"
+    },
+    {
       "matchManagers": ["dockerfile", "github-actions", "pip_requirements", "pep621"],
       "schedule": "every friday",
       "groupName": "Weekly updates",
