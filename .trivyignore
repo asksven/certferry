@@ -1,0 +1,9 @@
+# kubectl Go stdlib/x-net advisories, scoped + time-boxed.
+# certferry's kubectl only issues GETs (secret, certificates.cert-manager.io) against
+# the local in-cluster apiserver over TLS and parses the JSON response. It never
+# resolves attacker-controlled hostnames, parses HTML, or proxies HTTP/2 trailers
+# from an untrusted backend, so these x/net issues are not reachable here.
+# Upstream fixed in golang.org/x/net 0.64.0, which registry.k8s.io/kubectl v1.38.0
+# does not vendor yet - drop these lines as soon as a kubectl tag ships it.
+CVE-2026-97044 exp:2027-06-30
+CVE-2026-97047 exp:2027-06-30

@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 #
-# certferry container image on Chainguard Python.
+# certferry container image on Python (asksven mirror of Chainguard Python).
 #
 #   docker build -t certferry .                         # hardened distroless runtime (default)
 #   docker build -t certferry:dev --target runtime-dev .  # simpler, larger, has apk + shells
 #
 # Layout (both targets):
 #   /app/venv                 application virtualenv, owned by root, read-only at runtime
-#   /usr/bin/kubectl          static kubectl copied from cgr.dev/chainguard/kubectl
+#   /usr/bin/kubectl          static kubectl copied from the official registry.k8s.io/kubectl image
 #   /usr/bin/ssh, scp         OpenSSH client from Wolfi
 #   /etc/certferry/           mount point for certferry.yaml (read-only)
 #   /home/nonroot/.ssh/       mount point for id_*, known_hosts, config (read-only)
@@ -18,10 +18,17 @@
 # Pin the bases by digest in production, and keep python and python-dev on the same
 # release (the build fails if their Python minor versions differ).
 
-ARG PYTHON_IMAGE=cgr.dev/chainguard/python:latest@sha256:9c4bfa852765da1bfb86d4d500c3333db1c0929c4b9845a90ca7d199d857f90c
-ARG PYTHON_DEV_IMAGE=cgr.dev/chainguard/python:latest-dev@sha256:69e90282a0f83fcd7a8f3e94e93755f6d3e340280639c2bf6440522085c6ae90
-ARG KUBECTL_IMAGE=cgr.dev/chainguard/kubectl:latest@sha256:c72018fb3a29ea34b1d6190ee2e0d7276bef976c1feb628adb5b1c81256169a8
-ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13
+ARG PYTHON_IMAGE=docker.io/asksven/python:v3.15.3@sha256:b91f343e7b7d70766c787f70eec6c569cbe41113381e04fe40477ed2afd86632
+ARG PYTHON_DEV_IMAGE=docker.io/asksven/python-dev:v3.15.3@sha256:debc96cee31cdff9b5b26fb8cc95c5bf7ebcd3ed13ec8f4f04d010ade64ef4e6
+# kubectl: official Kubernetes SIG Release image. Pinned to the latest stable
+# release because older kubectl tags are built with EOL Go toolchains / older
+# golang.org/x/net that trip the trivy CRITICAL+HIGH gate (v1.32.7 = 45 findings,
+# v1.34.13 = 11). v1.38.0 leaves only two x/net HIGHs, scoped and time-boxed in
+# .trivyignore (certferry only issues GETs against the in-cluster API server).
+ARG KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.38.0@sha256:7e9c684fa950b451d3e0a1a70f58ed5896873280819abdf83987bddbac65e9c5
+# Pin the exact uv version + digest: a floating minor tag (uv:0.13) never offers
+# upgrades to Renovate, so uv bumps were silently undetected.
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.16@sha256:492bbd8e3e2c99944a4c1d7b27710e89394d969552b744997797029223094c09
 
 FROM ${UV_IMAGE} AS uv
 FROM ${KUBECTL_IMAGE} AS kubectl
@@ -78,7 +85,7 @@ RUN set -eux; \
     install -d -m 0755 /rootfs/etc/certferry; \
     install -d -o 65532 -g 65532 -m 0700 /rootfs/home/nonroot/.ssh /rootfs/home/nonroot/.kube
 
-COPY --from=kubectl /usr/bin/kubectl /rootfs/usr/bin/kubectl
+COPY --from=kubectl /bin/kubectl /rootfs/usr/bin/kubectl
 COPY --from=build /app/venv /rootfs/app/venv
 
 RUN set -eux; \
@@ -110,22 +117,22 @@ USER 65532:65532
 WORKDIR /home/nonroot
 LABEL org.opencontainers.image.title="certferry" \
       org.opencontainers.image.description="Ship cert-manager TLS secrets to files, hosts and services" \
-      org.opencontainers.image.source="https://github.com/OWNER/certferry"
+      org.opencontainers.image.source="https://github.com/asksven/certferry"
 
-# The Chainguard python image's entrypoint is /usr/bin/python; replace it.
+# The python base image's entrypoint is /usr/bin/python; replace it.
 ENTRYPOINT ["/app/venv/bin/certferry"]
 CMD ["--help"]
 
 # ---------------------------------------------------------------------------------------------
-# Alternative target: run on python:latest-dev directly. Simpler and easier to debug (it has
-# a shell and apk), but carries more packages; Chainguard recommends -dev for builds only.
+# Alternative target: run on the python-dev mirror directly. Simpler and easier to debug (it
+# has a shell and apk), but carries more packages; -dev is meant for builds only.
 # ---------------------------------------------------------------------------------------------
 FROM ${PYTHON_DEV_IMAGE} AS runtime-dev
 USER root
 RUN apk add --no-cache openssh-client \
  && install -d -m 0755 /etc/certferry \
  && install -d -o 65532 -g 65532 -m 0700 /home/nonroot/.ssh /home/nonroot/.kube
-COPY --from=kubectl /usr/bin/kubectl /usr/bin/kubectl
+COPY --from=kubectl /bin/kubectl /usr/bin/kubectl
 COPY --from=build /app/venv /app/venv
 
 ENV PATH=/app/venv/bin:/usr/local/bin:/usr/bin:/bin \
