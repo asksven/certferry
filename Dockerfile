@@ -20,7 +20,11 @@
 
 ARG PYTHON_IMAGE=docker.io/asksven/python:v3.15.3@sha256:b91f343e7b7d70766c787f70eec6c569cbe41113381e04fe40477ed2afd86632
 ARG PYTHON_DEV_IMAGE=docker.io/asksven/python-dev:v3.15.3@sha256:debc96cee31cdff9b5b26fb8cc95c5bf7ebcd3ed13ec8f4f04d010ade64ef4e6
-ARG KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.32.7@sha256:3c526815897478b22becbb5d2eadf0e0c021b41248400b8bcc8c6f32132442d2
+# kubectl: official Kubernetes SIG Release image. Version is two minors ahead of
+# the 1.32 lab clusters on purpose: the 1.32/1.33 patch releases are built with
+# end-of-life Go toolchains (1.24.13 / 1.25.11) that still carry fixed-elsewhere
+# stdlib CVEs, so trivy HIGH gates fail on them. 1.34.13 ships patched Go 1.26.
+ARG KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.34.13@sha256:d37c8db864ce28de6969879a16e6b28cc25d36fb669cdba9e2c69e17c7fb597b
 # Pin the exact uv version + digest: a floating minor tag (uv:0.13) never offers
 # upgrades to Renovate, so uv bumps were silently undetected.
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.16@sha256:492bbd8e3e2c99944a4c1d7b27710e89394d969552b744997797029223094c09
