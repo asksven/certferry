@@ -18,8 +18,8 @@
 # Pin the bases by digest in production, and keep python and python-dev on the same
 # release (the build fails if their Python minor versions differ).
 
-ARG PYTHON_IMAGE=docker.io/asksven/python:v3.15.3@sha256:b91f343e7b7d70766c787f70eec6c569cbe41113381e04fe40477ed2afd86632
-ARG PYTHON_DEV_IMAGE=docker.io/asksven/python-dev:v3.15.3@sha256:debc96cee31cdff9b5b26fb8cc95c5bf7ebcd3ed13ec8f4f04d010ade64ef4e6
+ARG PYTHON_IMAGE=docker.io/asksven/python:v3.15.3@sha256:13cbd50081a43ebafdd75a287f6a05de939b11dc2bd21f1ecfbe269d58fb8776
+ARG PYTHON_DEV_IMAGE=docker.io/asksven/python-dev:v3.15.3@sha256:7987572490c3fd25cff98c4eb1ed5b5c55ff242a903317b46457f819fff3907c
 # kubectl: official Kubernetes SIG Release image. Pinned to the latest stable
 # release because older kubectl tags are built with EOL Go toolchains / older
 # golang.org/x/net that trip the trivy CRITICAL+HIGH gate (v1.32.7 = 45 findings,
@@ -28,7 +28,7 @@ ARG PYTHON_DEV_IMAGE=docker.io/asksven/python-dev:v3.15.3@sha256:debc96cee31cdff
 ARG KUBECTL_IMAGE=registry.k8s.io/kubectl:v1.38.0@sha256:7e9c684fa950b451d3e0a1a70f58ed5896873280819abdf83987bddbac65e9c5
 # Pin the exact uv version + digest: a floating minor tag (uv:0.13) never offers
 # upgrades to Renovate, so uv bumps were silently undetected.
-ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.16@sha256:492bbd8e3e2c99944a4c1d7b27710e89394d969552b744997797029223094c09
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f
 
 FROM ${UV_IMAGE} AS uv
 FROM ${KUBECTL_IMAGE} AS kubectl
