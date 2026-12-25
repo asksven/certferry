@@ -18,8 +18,8 @@
 # Pin the bases by digest in production, and keep python and python-dev on the same
 # release (the build fails if their Python minor versions differ).
 
-ARG PYTHON_IMAGE=docker.io/asksven/python:v3.15.3@sha256:13cbd50081a43ebafdd75a287f6a05de939b11dc2bd21f1ecfbe269d58fb8776
-ARG PYTHON_DEV_IMAGE=docker.io/asksven/python-dev:v3.15.3@sha256:7987572490c3fd25cff98c4eb1ed5b5c55ff242a903317b46457f819fff3907c
+ARG PYTHON_IMAGE=docker.io/asksven/python:v3.15.3@sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f
+ARG PYTHON_DEV_IMAGE=docker.io/asksven/python-dev:v3.15.3@sha256:5d13bf641363d42f0427273db2ee330ed8c6a1137bc2b838d8fd487475013e74
 # kubectl: official Kubernetes SIG Release image. Pinned to the latest stable
 # release because older kubectl tags are built with EOL Go toolchains / older
 # golang.org/x/net that trip the trivy CRITICAL+HIGH gate (v1.32.7 = 45 findings,
